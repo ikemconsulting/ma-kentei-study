@@ -83,7 +83,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
   <div class="panel">
     <h2>使い方（12月20日までは第1段階「通読」）</h2>
     <p>①「読む」タブの単元を、日付を目安にテキストで読む → ②読み終えたらチェック → ③その単元の問題を解く → ④間違えたら解説の「この単元を読み直す」から戻る。この順で進めます。</p>
-    <p>問題は難易度を「基本・応用・事例」から絞り込めます。まずは基本・応用から始め、慣れたら事例に進んでください。現在、問題<span id="nq"></span>問（倫理・財務税務・法務）と単語カード<span id="nc"></span>枚が入っています。M&A実務の問題は追加予定です。</p>
+    <p>問題は難易度を「基本・応用・事例」から絞り込めます。まずは基本・応用から始め、慣れたら事例に進んでください。現在、問題<span id="nq"></span>問（倫理・財務税務・法務・M&A実務）と単語カード<span id="nc"></span>枚が入っています。</p>
     <p class="note">「禁忌肢（想定）」は、本番で一定数選ぶと不合格になる禁忌肢を想定し、明らかに倫理に反する選択肢に独自に付けた印です（本試験の禁忌肢は非公表）。記録はこのパソコンのブラウザ内にだけ保存されます。</p>
     <div class="row"><button class="btn r" id="reset">記録をリセット</button></div>
   </div>
@@ -101,7 +101,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
   <p class="note">カードをクリック（またはスペースキー）で答えを表示。</p>
 </section>
 <section id="quiz" class="hidden">
-  <div class="row" style="margin:0 0 12px"><label>科目：<select id="qsj"><option value="">すべて</option><option>倫理・行動規範</option><option>財務・税務</option><option>法務</option></select></label><label>難易度：<select id="qlv"><option value="">すべて</option><option>基本</option><option>応用</option><option>事例</option><option>計算</option></select></label><label>出題：<select id="qmode"><option value="all">全問を順番に</option><option value="wrong">間違えた問題だけ</option><option value="new">未解答だけ</option></select></label><span class="note" id="qpos"></span></div>
+  <div class="row" style="margin:0 0 12px"><label>科目：<select id="qsj"><option value="">すべて</option><option>倫理・行動規範</option><option>財務・税務</option><option>法務</option><option>M&amp;A実務</option></select></label><label>難易度：<select id="qlv"><option value="">すべて</option><option>基本</option><option>応用</option><option>事例</option><option>計算</option></select></label><label>出題：<select id="qmode"><option value="all">全問を順番に</option><option value="wrong">間違えた問題だけ</option><option value="new">未解答だけ</option></select></label><span class="note" id="qpos"></span></div>
   <div class="panel" id="qbox">
     <div id="qtags"></div>
     <p id="qq" style="font-weight:700;font-size:17px;margin:8px 0"></p>
@@ -111,11 +111,12 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
   <div class="row"><button class="btn p" id="qnext">次の問題へ</button></div>
 </section>
 </main>
-<script src="data/reading.js?v=20261206b"></script>
-<script src="data/cards.js?v=20261206b"></script>
-<script src="data/questions_ethics.js?v=20261206b"></script>
-<script src="data/questions_finance.js?v=20261206b"></script>
-<script src="data/questions_law.js?v=20261206b"></script>
-<script src="js/app.js?v=20261206b"></script>
+<script src="data/reading.js?v=20261206c"></script>
+<script src="data/cards.js?v=20261206c"></script>
+<script src="data/questions_ethics.js?v=20261206c"></script>
+<script src="data/questions_finance.js?v=20261206c"></script>
+<script src="data/questions_law.js?v=20261206c"></script>
+<script src="data/questions_practice.js?v=20261206c"></script>
+<script src="js/app.js?v=20261206c"></script>
 </body>
 </html>

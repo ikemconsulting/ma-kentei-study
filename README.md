@@ -20,6 +20,7 @@
 | `data/questions_ethics.js` | 倫理・行動規範の問題 |
 | `data/questions_finance.js` | 財務・税務の問題 |
 | `data/questions_law.js` | 法務の問題 |
+| `data/questions_practice.js` | M&A実務（市場動向・政策を含む）の問題 |
 | `docs/MA検定_出題項目×資料_対応表.xlsx` | 出題項目と資料の対応表 |
 
 ## 注意
