@@ -22,6 +22,7 @@
 | `data/questions_law.js` | 法務の問題 |
 | `data/questions_practice.js` | M&A実務（市場動向・政策を含む）の問題 |
 | `data/questions_practice2.js` | M&A実務（●項目の追加分）の問題 |
+| `data/questions_extra.js` | 財務・税務の基礎と法務の●の追加分 |
 | `docs/MA検定_出題項目×資料_対応表.xlsx` | 出題項目と資料の対応表 |
 
 ## 注意
