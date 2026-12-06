@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M&A検定 学習ツール</title>
+<style>
+/* VOICE: 事務所の勉強机に置く、静かで実直な問題集
+   IDEA: 赤ペンで採点する受験ノート
+   PICTURE: 開いているカード／問題そのものが主役
+   COLOUR and TYPE: 紙の白、墨色、採点の赤、合格の緑。游ゴシック系
+   LAYOUT: 上に試験日までの帯、タブ、1カラムで集中 */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#16181b);--card:light-dark(#ffffff,#202327);--ink:light-dark(#1d2125,#e8e8e6);--sub:light-dark(#5f6670,#a3a9b1);--line:light-dark(#e3e0d8,#33373c);--red:#c8312b;--green:#1f7a4d;--amber:#b7791f;--navy:light-dark(#1f3a5f,#8fb3dd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Yu Gothic UI","Yu Gothic","Hiragino Sans","Meiryo",sans-serif}
+header{background:var(--navy);color:#fff;padding:18px max(5vw,16px) 14px}
+header h1{margin:0;font-size:clamp(20px,3vw,26px);line-height:1.2}
+header p{margin:4px 0 0;font-size:14px;opacity:.85}
+nav{display:flex;gap:4px;padding:0 max(5vw,16px);background:var(--navy);flex-wrap:wrap}
+nav button{background:none;border:0;color:#fff;opacity:.7;font:inherit;font-size:15px;padding:10px 16px;min-height:44px;cursor:pointer;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{opacity:1;border-bottom-color:#fff;font-weight:700}
+main{max-width:860px;margin:0 auto;padding:24px max(4vw,16px) 64px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(18px,3vw,28px);margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(26px,4vw,34px);line-height:1.1}
+.kpi span{font-size:13px;color:var(--sub)}
+.bar{height:10px;background:var(--line);border-radius:5px;position:relative;margin:10px 0 4px;overflow:visible}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--green)}
+.bar em{position:absolute;top:-4px;width:2px;height:18px;background:var(--red)}
+.note{font-size:13px;color:var(--sub)}
+h2{font-size:20px;margin:0 0 12px}
+.flash{min-height:220px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;text-align:left}
+.flash .front{font-size:clamp(18px,2.6vw,22px);font-weight:700;line-height:1.5}
+.flash .back{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.src{font-size:13px;color:var(--navy);margin-top:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn:focus-visible,nav button:focus-visible,.opt:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.btn.p{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.g{border-color:var(--green);color:var(--green)} .btn.a{border-color:var(--amber);color:var(--amber)} .btn.r{border-color:var(--red);color:var(--red)}
+.opt{display:block;width:100%;text-align:left;font:inherit;padding:12px 14px;margin:8px 0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;min-height:44px}
+.opt.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 12%,var(--card))}
+.opt.ng{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);color:var(--sub);margin-right:6px}
+.tag.k{border-color:var(--red);color:var(--red)}
+.verdict{font-weight:700;font-size:18px;margin-top:12px}
+.verdict.ok{color:var(--green)}.verdict.ng{color:var(--red)}
+.alert{margin-top:8px;padding:8px 12px;border-left:4px solid var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card));font-size:14px}
+select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.hidden{display:none}
+.rd{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.rd:last-child{border-bottom:0}.rd input{width:22px;height:22px;margin-top:4px;flex:none}
+.rd .d{flex:none;width:52px;font-weight:700;color:var(--navy)}.rd .w{flex:1}
+.rd .w b{display:block}.rd .w small{display:block;color:var(--sub);font-size:13px}
+.rd.done .w b{text-decoration:line-through;color:var(--sub)}
+.rd.hl{background:color-mix(in srgb,var(--amber) 14%,var(--card));border-radius:8px;padding-inline:8px}
+.xp{list-style:none;padding:0;margin:10px 0}.xp li{padding:8px 0;border-top:1px dashed var(--line);font-size:15px}
+.xp li b{margin-right:6px}.xp li.c b{color:var(--green)}
+.pt{margin-top:10px;padding:10px 12px;border-left:4px solid var(--amber);background:color-mix(in srgb,var(--amber) 10%,var(--card));font-size:14px}
+#qq{white-space:pre-line}
+</style>
+</head>
+<body>
+<header><h1>M&A検定 学習ツール</h1><p id="cd">試験日まで…</p></header>
+<nav role="tablist">
+<button role="tab" data-v="home" aria-selected="true">ホーム</button>
+<button role="tab" data-v="read" aria-selected="false">読む</button>
+<button role="tab" data-v="cards" aria-selected="false">単語カード</button>
+<button role="tab" data-v="quiz" aria-selected="false">問題集</button>
+</nav>
+<main>
+<section id="home">
+  <div class="kpis">
+    <div class="kpi"><span>倫理の正答率（直近の解答）</span><b id="acc">—</b><div class="bar"><i id="accbar" style="width:0"></i><em style="left:70%"></em></div><span>赤線＝足切り70%</span></div>
+    <div class="kpi"><span>読んだ単元（第1段階）</span><b id="rdn">0 / 0</b><span id="rdp"></span></div>
+    <div class="kpi"><span>解いた問題</span><b id="done">0 / 0</b></div>
+    <div class="kpi"><span>覚えたカード</span><b id="mem">0 / 0</b></div>
+    <div class="kpi"><span>禁忌肢を選んだ回数</span><b id="kc">0</b><span>0のまま本番へ</span></div>
+  </div>
+  <div class="panel" style="margin-top:18px">
+    <h2>使い方（12月20日までは第1段階「通読」）</h2>
+    <p>①「読む」タブの単元を、日付を目安にテキストで読む → ②読み終えたらチェック → ③その単元の問題を解く → ④間違えたら解説の「この単元を読み直す」から戻る。この順で進めます。</p>
+    <p>問題は難易度を「基本・応用・事例」から絞り込めます。まずは基本・応用から始め、慣れたら事例に進んでください。この試作版には倫理・行動規範の<span id="nq"></span>問と単語カード<span id="nc"></span>枚が入っています。</p>
+    <p class="note">「禁忌肢（想定）」は、本番で一定数選ぶと不合格になる禁忌肢を想定し、明らかに倫理に反する選択肢に独自に付けた印です（本試験の禁忌肢は非公表）。記録はこのパソコンのブラウザ内にだけ保存されます。</p>
+    <div class="row"><button class="btn r" id="reset">記録をリセット</button></div>
+  </div>
+</section>
+<section id="read" class="hidden">
+  <div class="panel"><h2>第1段階：必読の単元（12/7〜12/20）</h2><p class="note">日付は目安です。DDやマッチングの単元はスキルマップの表なので流し読みで構いません。合計<span id="rtot"></span>ページ。</p><div id="rlist"></div></div>
+</section>
+<section id="cards" class="hidden">
+  <div class="row" style="margin:0 0 12px"><label>出題：<select id="cmode"><option value="due">まだ・あやしいを優先</option><option value="all">全カード順番</option></select></label><span class="note" id="cpos"></span></div>
+  <div class="panel flash" id="flash" tabindex="0" role="button" aria-label="カードをめくる">
+    <div class="front" id="cf"></div>
+    <div class="back hidden" id="cb"><div id="cbt"></div><div class="src" id="cs"></div></div>
+  </div>
+  <div class="row" id="crate"><button class="btn g" data-r="2">覚えた</button><button class="btn a" data-r="1">あやしい</button><button class="btn r" data-r="0">まだ</button></div>
+  <p class="note">カードをクリック（またはスペースキー）で答えを表示。</p>
+</section>
+<section id="quiz" class="hidden">
+  <div class="row" style="margin:0 0 12px"><label>難易度：<select id="qlv"><option value="">すべて</option><option>基本</option><option>応用</option><option>事例</option></select></label><label>出題：<select id="qmode"><option value="all">全問を順番に</option><option value="wrong">間違えた問題だけ</option><option value="new">未解答だけ</option></select></label><span class="note" id="qpos"></span></div>
+  <div class="panel" id="qbox">
+    <div id="qtags"></div>
+    <p id="qq" style="font-weight:700;font-size:17px;margin:8px 0"></p>
+    <div id="qo"></div>
+    <div id="qr" class="hidden"><div class="verdict" id="qv"></div><div id="qk"></div><ul class="xp" id="qx"></ul><div class="pt" id="qp"></div><div class="src" id="qs"></div><div class="row"><button class="btn" id="qback">この単元を読み直す</button></div></div>
+  </div>
+  <div class="row"><button class="btn p" id="qnext">次の問題へ</button></div>
+</section>
+</main>
+<script src="data/reading.js"></script>
+<script src="data/cards.js"></script>
+<script src="data/questions_ethics.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
