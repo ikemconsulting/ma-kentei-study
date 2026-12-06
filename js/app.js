@@ -4,6 +4,8 @@ let st={cards:{},qs:{},kinki:0,read:{}};
 try{const s=localStorage.getItem(KEY);if(s)st=Object.assign(st,JSON.parse(s))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
+QS.forEach(q=>{if(!q.sj)q.sj="倫理・行動規範"});
+const SJ=[["倫理・行動規範",.7,14],["財務・税務",.5,13],["法務",.5,10],["M&A実務",.5,23]];
 const ex=new Date(2027,0,28),now=new Date();now.setHours(0,0,0,0);
 $("cd").textContent=`試験日（2027年1月28日〜）まであと${Math.max(0,Math.round((ex-now)/864e5))}日　｜　足切り：倫理70%・他科目50%`;
 $("nc").textContent=CARDS.length;$("nq").textContent=QS.length;
@@ -11,14 +13,20 @@ document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()
 function show(v,hl){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));["home","read","cards","quiz"].forEach(x=>$(x).classList.toggle("hidden",x!==v));
   if(v==="home")home();if(v==="read")reads(hl);if(v==="cards")nextCard(true);if(v==="quiz"&&!cur)nextQ(true);window.scrollTo(0,0)}
 function home(){
-  const ans=QS.filter(q=>st.qs[q.id]);const ok=ans.filter(q=>st.qs[q.id].last===1).length;const acc=ans.length?ok/ans.length:null;
-  $("acc").textContent=acc===null?"—":Math.round(acc*100)+"%";$("acc").style.color=acc===null?"":acc>=.7?"var(--green)":"var(--red)";
-  $("accbar").style.width=(acc||0)*100+"%";$("accbar").style.background=acc>=.7?"var(--green)":"var(--red)";
+  const ans=QS.filter(q=>st.qs[q.id]);
   $("done").textContent=`${ans.length} / ${QS.length}`;
   $("mem").textContent=`${CARDS.filter(c=>st.cards[c.id]===2).length} / ${CARDS.length}`;
   $("kc").textContent=st.kinki;$("kc").style.color=st.kinki?"var(--red)":"var(--green)";
   const rd=READ.filter(r=>st.read[r.id]);$("rdn").textContent=`${rd.length} / ${READ.length}`;
-  const pg=rd.reduce((a,r)=>a+r.n,0),tp=READ.reduce((a,r)=>a+r.n,0);$("rdp").textContent=`${pg} / ${tp}ページ`;
+  const pg=rd.reduce((x,r)=>x+r.n,0),tp=READ.reduce((x,r)=>x+r.n,0);$("rdp").textContent=`${pg} / ${tp}ページ`;
+  $("sjrows").replaceChildren(...SJ.map(([nm,cut,n])=>{const all=QS.filter(q=>q.sj===nm),a2=all.filter(q=>st.qs[q.id]),ok=a2.filter(q=>st.qs[q.id].last===1).length;
+    const acc=a2.length?ok/a2.length:null;const row=document.createElement("div");row.className="sjr";
+    const l=document.createElement("span");l.textContent=nm;const bar=document.createElement("div");bar.className="bar";
+    const i=document.createElement("i");i.style.width=(acc||0)*100+"%";i.style.background=acc!==null&&acc>=cut?"var(--green)":"var(--red)";
+    const em=document.createElement("em");em.style.left=cut*100+"%";bar.append(i,em);
+    const b=document.createElement("b");b.textContent=acc===null?"—":Math.round(acc*100)+"%";if(acc!==null)b.style.color=acc>=cut?"var(--green)":"var(--red)";
+    const sm=document.createElement("small");sm.textContent=all.length?`本番${n}問　｜　解答 ${a2.length} / ${all.length}問`:`本番${n}問　｜　問題は追加予定`;
+    row.append(l,bar,b,sm);return row}));
 }
 $("reset").addEventListener("click",()=>{if($("reset").dataset.c){st={cards:{},qs:{},kinki:0,read:{}};save();home();$("reset").textContent="記録をリセット";delete $("reset").dataset.c}else{$("reset").dataset.c=1;$("reset").textContent="もう一度押すとリセットします"}});
 // reading
@@ -44,14 +52,14 @@ $("flash").addEventListener("click",flip);$("flash").addEventListener("keydown",
 document.querySelectorAll("#crate button").forEach(b=>b.addEventListener("click",()=>{st.cards[CARDS[order[ci]].id]=+b.dataset.r;save();nextCard(false)}));
 // quiz
 let cur=null,qorder=[],qi=-1;const N="①②③④";
-function buildQ(){const m=$("qmode").value,lv=$("qlv").value;
-  qorder=QS.filter(q=>(!lv||q.lv===lv)&&(m==="all"||(m==="wrong"&&st.qs[q.id]&&st.qs[q.id].last===0)||(m==="new"&&!st.qs[q.id])));qi=-1}
-$("qmode").addEventListener("change",()=>nextQ(true));$("qlv").addEventListener("change",()=>nextQ(true));
+function buildQ(){const m=$("qmode").value,lv=$("qlv").value,sj=$("qsj").value;
+  qorder=QS.filter(q=>(!lv||q.lv===lv)&&(!sj||q.sj===sj)&&(m==="all"||(m==="wrong"&&st.qs[q.id]&&st.qs[q.id].last===0)||(m==="new"&&!st.qs[q.id])));qi=-1}
+$("qmode").addEventListener("change",()=>nextQ(true));$("qlv").addEventListener("change",()=>nextQ(true));$("qsj").addEventListener("change",()=>nextQ(true));
 function nextQ(fresh){if(fresh)buildQ();
   if(!qorder.length){$("qq").textContent="該当する問題はありません。条件を変えてください。";$("qo").replaceChildren();$("qtags").replaceChildren();$("qr").classList.add("hidden");$("qpos").textContent="";cur=null;return}
   qi=(qi+1)%qorder.length;cur=qorder[qi];$("qpos").textContent=`${qi+1} / ${qorder.length}`;
   const tg=(t,c)=>{const e=document.createElement("span");e.className="tag"+(c||"");e.textContent=t;return e};
-  const tags=[tg(cur.lv),tg("対応表 "+cur.item)];if(st.qs[cur.id])tags.push(tg(st.qs[cur.id].last?"前回 正解":"前回 不正解"));$("qtags").replaceChildren(...tags);
+  const tags=[tg(cur.sj),tg(cur.lv),tg("対応表 "+cur.item)];if(st.qs[cur.id])tags.push(tg(st.qs[cur.id].last?"前回 正解":"前回 不正解"));$("qtags").replaceChildren(...tags);
   $("qq").textContent=cur.q;$("qr").classList.add("hidden");
   $("qo").replaceChildren(...cur.c.map((x,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=`${N[i]}　${x}`;b.addEventListener("click",()=>answer(i));return b}));
 }
@@ -64,7 +72,7 @@ function answer(i){if(!$("qr").classList.contains("hidden"))return;const ok=i===
   $("qk").replaceChildren();if(hitK){const d=document.createElement("div");d.className="alert";d.textContent="この選択肢は「禁忌肢（想定）」です。本番で一定数選ぶと、点数に関係なく不合格になります。";$("qk").append(d)}
   $("qx").replaceChildren(...cur.x.map((t,j)=>{const li=document.createElement("li");if(j===cur.a)li.className="c";const b=document.createElement("b");b.textContent=N[j];li.append(b,document.createTextNode(t));return li}));
   $("qp").textContent="ひっかけポイント："+cur.p;$("qs").textContent="出典："+cur.s;
-  const ru=READ.find(x=>x.id===cur.r);$("qback").textContent=ru?`この単元を読み直す（${ru.id} ${ru.t}）`:"読む";
+  const ru=READ.find(x=>x.id===cur.r);$("qback").classList.toggle("hidden",!ru);if(ru)$("qback").textContent=`この単元を読み直す（${ru.id} ${ru.t}）`;
   $("qr").classList.remove("hidden");
 }
 $("qback").addEventListener("click",()=>show("read",cur&&cur.r));

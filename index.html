@@ -60,6 +60,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
 .xp li b{margin-right:6px}.xp li.c b{color:var(--green)}
 .pt{margin-top:10px;padding:10px 12px;border-left:4px solid var(--amber);background:color-mix(in srgb,var(--amber) 10%,var(--card));font-size:14px}
 #qq{white-space:pre-line}
+.sjr{display:grid;grid-template-columns:8.5em 1fr 4.5em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.sjr:last-child{border-bottom:0}.sjr b{text-align:right}.sjr small{grid-column:2/4;color:var(--sub);font-size:12px;margin-top:-6px}
 </style>
 </head>
 <body>
@@ -73,22 +74,22 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
 <main>
 <section id="home">
   <div class="kpis">
-    <div class="kpi"><span>倫理の正答率（直近の解答）</span><b id="acc">—</b><div class="bar"><i id="accbar" style="width:0"></i><em style="left:70%"></em></div><span>赤線＝足切り70%</span></div>
-    <div class="kpi"><span>読んだ単元（第1段階）</span><b id="rdn">0 / 0</b><span id="rdp"></span></div>
+        <div class="kpi"><span>読んだ単元</span><b id="rdn">0 / 0</b><span id="rdp"></span></div>
     <div class="kpi"><span>解いた問題</span><b id="done">0 / 0</b></div>
     <div class="kpi"><span>覚えたカード</span><b id="mem">0 / 0</b></div>
     <div class="kpi"><span>禁忌肢を選んだ回数</span><b id="kc">0</b><span>0のまま本番へ</span></div>
   </div>
-  <div class="panel" style="margin-top:18px">
+  <div class="panel" style="margin-top:18px"><h2>科目別の正答率（直近の解答）</h2><div id="sjrows"></div><p class="note">赤線＝足切り（倫理70%、ほかは50%）。合格の目安は全体で70〜80%。</p></div>
+  <div class="panel">
     <h2>使い方（12月20日までは第1段階「通読」）</h2>
     <p>①「読む」タブの単元を、日付を目安にテキストで読む → ②読み終えたらチェック → ③その単元の問題を解く → ④間違えたら解説の「この単元を読み直す」から戻る。この順で進めます。</p>
-    <p>問題は難易度を「基本・応用・事例」から絞り込めます。まずは基本・応用から始め、慣れたら事例に進んでください。この試作版には倫理・行動規範の<span id="nq"></span>問と単語カード<span id="nc"></span>枚が入っています。</p>
+    <p>問題は難易度を「基本・応用・事例」から絞り込めます。まずは基本・応用から始め、慣れたら事例に進んでください。現在、問題<span id="nq"></span>問（倫理・財務税務・法務）と単語カード<span id="nc"></span>枚が入っています。M&A実務の問題は追加予定です。</p>
     <p class="note">「禁忌肢（想定）」は、本番で一定数選ぶと不合格になる禁忌肢を想定し、明らかに倫理に反する選択肢に独自に付けた印です（本試験の禁忌肢は非公表）。記録はこのパソコンのブラウザ内にだけ保存されます。</p>
     <div class="row"><button class="btn r" id="reset">記録をリセット</button></div>
   </div>
 </section>
 <section id="read" class="hidden">
-  <div class="panel"><h2>第1段階：必読の単元（12/7〜12/20）</h2><p class="note">日付は目安です。DDやマッチングの単元はスキルマップの表なので流し読みで構いません。合計<span id="rtot"></span>ページ。</p><div id="rlist"></div></div>
+  <div class="panel"><h2>必読の単元（第1段階 12/7〜12/20、第2段階の追加 12/21〜）</h2><p class="note">日付は目安です。DDやマッチングの単元はスキルマップの表なので流し読みで構いません。合計<span id="rtot"></span>ページ。</p><div id="rlist"></div></div>
 </section>
 <section id="cards" class="hidden">
   <div class="row" style="margin:0 0 12px"><label>出題：<select id="cmode"><option value="due">まだ・あやしいを優先</option><option value="all">全カード順番</option></select></label><span class="note" id="cpos"></span></div>
@@ -100,7 +101,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
   <p class="note">カードをクリック（またはスペースキー）で答えを表示。</p>
 </section>
 <section id="quiz" class="hidden">
-  <div class="row" style="margin:0 0 12px"><label>難易度：<select id="qlv"><option value="">すべて</option><option>基本</option><option>応用</option><option>事例</option></select></label><label>出題：<select id="qmode"><option value="all">全問を順番に</option><option value="wrong">間違えた問題だけ</option><option value="new">未解答だけ</option></select></label><span class="note" id="qpos"></span></div>
+  <div class="row" style="margin:0 0 12px"><label>科目：<select id="qsj"><option value="">すべて</option><option>倫理・行動規範</option><option>財務・税務</option><option>法務</option></select></label><label>難易度：<select id="qlv"><option value="">すべて</option><option>基本</option><option>応用</option><option>事例</option><option>計算</option></select></label><label>出題：<select id="qmode"><option value="all">全問を順番に</option><option value="wrong">間違えた問題だけ</option><option value="new">未解答だけ</option></select></label><span class="note" id="qpos"></span></div>
   <div class="panel" id="qbox">
     <div id="qtags"></div>
     <p id="qq" style="font-weight:700;font-size:17px;margin:8px 0"></p>
@@ -110,9 +111,11 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
   <div class="row"><button class="btn p" id="qnext">次の問題へ</button></div>
 </section>
 </main>
-<script src="data/reading.js"></script>
-<script src="data/cards.js"></script>
-<script src="data/questions_ethics.js"></script>
-<script src="js/app.js"></script>
+<script src="data/reading.js?v=20261206b"></script>
+<script src="data/cards.js?v=20261206b"></script>
+<script src="data/questions_ethics.js?v=20261206b"></script>
+<script src="data/questions_finance.js?v=20261206b"></script>
+<script src="data/questions_law.js?v=20261206b"></script>
+<script src="js/app.js?v=20261206b"></script>
 </body>
 </html>
