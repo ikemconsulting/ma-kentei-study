@@ -61,6 +61,19 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
 .pt{margin-top:10px;padding:10px 12px;border-left:4px solid var(--amber);background:color-mix(in srgb,var(--amber) 10%,var(--card));font-size:14px}
 #qq{white-space:pre-line}
 .sjr{display:grid;grid-template-columns:8.5em 1fr 4.5em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.sjr:last-child{border-bottom:0}.sjr b{text-align:right}.sjr small{grid-column:2/4;color:var(--sub);font-size:12px;margin-top:-6px}
+.rd .lab{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+.rd .st{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.rd .st .btn{min-height:36px;padding:4px 12px;font-size:14px}
+.rd .st span{font-size:13px;color:var(--sub)}
+.mu{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.mu:last-child{border-bottom:0}
+.mu .h{display:flex;gap:8px;align-items:baseline;justify-content:space-between}.mu .h b{font-size:15px}.mu .h span{flex:none;font-size:13px;color:var(--sub)}
+.mu .h span.ok{color:var(--green);font-weight:700}
+.mu.off{opacity:.55}
+.mu .s{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:4px;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.mini{display:inline-block;width:70px;height:6px;background:var(--line);border-radius:3px;vertical-align:middle;margin:0 6px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--green)}
+.mu button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--navy);border-radius:6px;padding:2px 10px;cursor:pointer;min-height:36px}
+.next{padding:12px 14px;border-left:4px solid var(--navy);background:color-mix(in srgb,var(--navy) 8%,var(--card));border-radius:6px}
 </style>
 </head>
 <body>
@@ -79,11 +92,13 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
     <div class="kpi"><span>覚えたカード</span><b id="mem">0 / 0</b></div>
     <div class="kpi"><span>禁忌肢を選んだ回数</span><b id="kc">0</b><span>0のまま本番へ</span></div>
   </div>
-  <div class="panel" style="margin-top:18px"><h2>科目別の正答率（直近の解答）</h2><div id="sjrows"></div><p class="note">赤線＝足切り（倫理70%、ほかは50%）。合格の目安は全体で70〜80%。</p></div>
+  <div class="panel" style="margin-top:18px"><h2>次にやること</h2><div class="next" id="nextdo"></div></div>
+  <div class="panel"><h2>学習マップ（読んだ単元 → 問題・カード）</h2><p class="note">「読む」でチェックした単元の問題・カードが解けるようになります。R00は基礎知識なので、いつでも解けます。</p><div id="maprows"></div></div>
+  <div class="panel"><h2>科目別の正答率（直近の解答）</h2><div id="sjrows"></div><p class="note">赤線＝足切り（倫理70%、ほかは50%）。合格の目安は全体で70〜80%。</p></div>
   <div class="panel">
     <h2>使い方（12月20日までは第1段階「通読」）</h2>
-    <p>①「読む」タブの単元を、日付を目安にテキストで読む → ②読み終えたらチェック → ③その単元の問題を解く → ④間違えたら解説の「この単元を読み直す」から戻る。この順で進めます。</p>
-    <p>問題は難易度を「基本・応用・事例」から絞り込めます。まずは基本・応用から始め、慣れたら事例に進んでください。現在、問題<span id="nq"></span>問（倫理・財務税務・法務・M&A実務）と単語カード<span id="nc"></span>枚が入っています。</p>
+    <p>①「読む」タブの単元を、日付を目安にテキストで読む → ②読み終えたらチェック → ③その単元の「問題」「カード」ボタンで解く → ④間違えたら解説の「この単元を読み直す」から戻る。この順で進めます。</p>
+    <p>問題集と単語カードは、最初は「読んだ単元の範囲」から出題されます。単元の順、同じ単元の中では基本→応用→事例→計算の順に並びます。現在、問題<span id="nq"></span>問（倫理・財務税務・法務・M&A実務）と単語カード<span id="nc"></span>枚が入っています。</p>
     <p class="note">「禁忌肢（想定）」は、本番で一定数選ぶと不合格になる禁忌肢を想定し、明らかに倫理に反する選択肢に独自に付けた印です（本試験の禁忌肢は非公表）。記録はこのパソコンのブラウザ内にだけ保存されます。</p>
     <div class="row"><button class="btn r" id="reset">記録をリセット</button></div>
   </div>
@@ -92,7 +107,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
   <div class="panel"><h2>必読の単元（第1段階 12/7〜12/20、第2段階の追加 12/21〜）</h2><p class="note">日付は目安です。DDやマッチングの単元はスキルマップの表なので流し読みで構いません。合計<span id="rtot"></span>ページ。</p><div id="rlist"></div></div>
 </section>
 <section id="cards" class="hidden">
-  <div class="row" style="margin:0 0 12px"><label>出題：<select id="cmode"><option value="due">まだ・あやしいを優先</option><option value="all">全カード順番</option></select></label><span class="note" id="cpos"></span></div>
+  <div class="row" style="margin:0 0 12px"><label>範囲：<select id="crange"></select></label><label>出題：<select id="cmode"><option value="all">単元の順番</option><option value="due">まだ・あやしいを優先</option></select></label><span class="note" id="cpos"></span></div>
   <div class="panel flash" id="flash" tabindex="0" role="button" aria-label="カードをめくる">
     <div class="front" id="cf"></div>
     <div class="back hidden" id="cb"><div id="cbt"></div><div class="src" id="cs"></div></div>
@@ -101,7 +116,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
   <p class="note">カードをクリック（またはスペースキー）で答えを表示。</p>
 </section>
 <section id="quiz" class="hidden">
-  <div class="row" style="margin:0 0 12px"><label>科目：<select id="qsj"><option value="">すべて</option><option>倫理・行動規範</option><option>財務・税務</option><option>法務</option><option>M&amp;A実務</option></select></label><label>難易度：<select id="qlv"><option value="">すべて</option><option>基本</option><option>応用</option><option>事例</option><option>計算</option></select></label><label>出題：<select id="qmode"><option value="all">全問を順番に</option><option value="wrong">間違えた問題だけ</option><option value="new">未解答だけ</option></select></label><span class="note" id="qpos"></span></div>
+  <div class="row" style="margin:0 0 12px"><label>範囲：<select id="qrange"></select></label><label>科目：<select id="qsj"><option value="">すべて</option><option>倫理・行動規範</option><option>財務・税務</option><option>法務</option><option>M&amp;A実務</option></select></label><label>難易度：<select id="qlv"><option value="">すべて</option><option>基本</option><option>応用</option><option>事例</option><option>計算</option></select></label><label>出題：<select id="qmode"><option value="all">全問を順番に</option><option value="wrong">間違えた問題だけ</option><option value="new">未解答だけ</option></select></label><span class="note" id="qpos"></span></div>
   <div class="panel" id="qbox">
     <div id="qtags"></div>
     <p id="qq" style="font-weight:700;font-size:17px;margin:8px 0"></p>
@@ -111,14 +126,14 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
   <div class="row"><button class="btn p" id="qnext">次の問題へ</button></div>
 </section>
 </main>
-<script src="data/reading.js?v=20261207b"></script>
-<script src="data/cards.js?v=20261207b"></script>
-<script src="data/questions_ethics.js?v=20261207b"></script>
-<script src="data/questions_finance.js?v=20261207b"></script>
-<script src="data/questions_law.js?v=20261207b"></script>
-<script src="data/questions_practice.js?v=20261207b"></script>
-<script src="data/questions_practice2.js?v=20261207b"></script>
-<script src="data/questions_extra.js?v=20261207b"></script>
-<script src="js/app.js?v=20261207b"></script>
+<script src="data/reading.js?v=20261208b"></script>
+<script src="data/cards.js?v=20261208b"></script>
+<script src="data/questions_ethics.js?v=20261208b"></script>
+<script src="data/questions_finance.js?v=20261208b"></script>
+<script src="data/questions_law.js?v=20261208b"></script>
+<script src="data/questions_practice.js?v=20261208b"></script>
+<script src="data/questions_practice2.js?v=20261208b"></script>
+<script src="data/questions_extra.js?v=20261208b"></script>
+<script src="js/app.js?v=20261208b"></script>
 </body>
 </html>
