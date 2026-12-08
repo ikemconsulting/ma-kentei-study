@@ -112,8 +112,8 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
     <div class="front" id="cf"></div>
     <div class="back hidden" id="cb"><div id="cbt"></div><div class="src" id="cs"></div></div>
   </div>
-  <div class="row" id="crate"><button class="btn g" data-r="2">覚えた</button><button class="btn a" data-r="1">あやしい</button><button class="btn r" data-r="0">まだ</button></div>
-  <p class="note">カードをクリック（またはスペースキー）で答えを表示。</p>
+  <div class="row" id="crate"><button class="btn" id="cprev" type="button">← 前のカード</button><button class="btn g" data-r="2">覚えた</button><button class="btn a" data-r="1">あやしい</button><button class="btn r" data-r="0">まだ</button></div>
+  <p class="note">カードをクリック（またはスペースキー）で答えを表示。「← 前のカード」（または←キー）で1枚戻り、評価をつけ直せます。</p>
 </section>
 <section id="quiz" class="hidden">
   <div class="row" style="margin:0 0 12px"><label>範囲：<select id="qrange"></select></label><label>科目：<select id="qsj"><option value="">すべて</option><option>倫理・行動規範</option><option>財務・税務</option><option>法務</option><option>M&amp;A実務</option></select></label><label>難易度：<select id="qlv"><option value="">すべて</option><option>基本</option><option>応用</option><option>事例</option><option>計算</option></select></label><label>出題：<select id="qmode"><option value="all">全問を順番に</option><option value="wrong">間違えた問題だけ</option><option value="new">未解答だけ</option></select></label><span class="note" id="qpos"></span></div>
@@ -126,14 +126,14 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radiu
   <div class="row"><button class="btn p" id="qnext">次の問題へ</button></div>
 </section>
 </main>
-<script src="data/reading.js?v=20261208b"></script>
-<script src="data/cards.js?v=20261208b"></script>
-<script src="data/questions_ethics.js?v=20261208b"></script>
-<script src="data/questions_finance.js?v=20261208b"></script>
-<script src="data/questions_law.js?v=20261208b"></script>
-<script src="data/questions_practice.js?v=20261208b"></script>
-<script src="data/questions_practice2.js?v=20261208b"></script>
-<script src="data/questions_extra.js?v=20261208b"></script>
-<script src="js/app.js?v=20261208b"></script>
+<script src="data/reading.js?v=20261209a"></script>
+<script src="data/cards.js?v=20261209a"></script>
+<script src="data/questions_ethics.js?v=20261209a"></script>
+<script src="data/questions_finance.js?v=20261209a"></script>
+<script src="data/questions_law.js?v=20261209a"></script>
+<script src="data/questions_practice.js?v=20261209a"></script>
+<script src="data/questions_practice2.js?v=20261209a"></script>
+<script src="data/questions_extra.js?v=20261209a"></script>
+<script src="js/app.js?v=20261209a"></script>
 </body>
 </html>

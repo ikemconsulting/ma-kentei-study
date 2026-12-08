@@ -89,15 +89,17 @@ let ci=-1,order=[];
 function buildOrder(){const rg=$("crange").value;order=CO.filter(c=>inRange(c.r,rg));
   if($("cmode").value==="due"){const s=c=>st.cards[c.id]??-1;order=order.map((c,i)=>[c,i]).sort((a,b)=>(s(a[0])-s(b[0]))||(a[1]-b[1])).map(x=>x[0])}}
 $("cmode").addEventListener("change",()=>nextCard(true));$("crange").addEventListener("change",()=>nextCard(true));
-function nextCard(reset){if(reset){buildOrder();ci=-1}
+function nextCard(reset,step){if(reset){buildOrder();ci=-1}
   if(!order.length){$("cf").textContent=$("crange").value==="read"?"読んだ単元のカードはまだありません。「読む」タブで、読み終えた単元にチェックを入れてください。":"この範囲のカードはありません。";$("cb").classList.add("hidden");$("cpos").textContent="";$("crate").classList.add("hidden");return}
   $("crate").classList.remove("hidden");
-  ci=(ci+1)%order.length;const c=order[ci];
+  ci=(ci+(step||1)+order.length)%order.length;const c=order[ci];$("cprev").disabled=ci===0;
   $("cf").textContent=c.f;$("cbt").textContent=c.b;$("cs").textContent=`出典：${c.s}　｜　単元 ${c.r}　｜　対応表 ${c.item}`;$("cb").classList.add("hidden");
   const lv=st.cards[c.id];$("cpos").textContent=`${ci+1} / ${order.length}　${c.r}　現在：${lv===2?"覚えた":lv===1?"あやしい":lv===0?"まだ":"未学習"}`}
 const flip=()=>{if(order.length)$("cb").classList.toggle("hidden")};
 $("flash").addEventListener("click",flip);$("flash").addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();flip()}});
-document.querySelectorAll("#crate button").forEach(b=>b.addEventListener("click",()=>{if(!order.length)return;st.cards[order[ci].id]=+b.dataset.r;save();nextCard(false)}));
+$("cprev").addEventListener("click",()=>{if(order.length&&ci>0)nextCard(false,-1)});
+document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"&&!$("cards").classList.contains("hidden")&&order.length&&ci>0)nextCard(false,-1)});
+document.querySelectorAll("#crate button[data-r]").forEach(b=>b.addEventListener("click",()=>{if(!order.length)return;st.cards[order[ci].id]=+b.dataset.r;save();nextCard(false)}));
 // 問題集
 let cur=null,qorder=[],qi=-1;const N="①②③④";
 function buildQ(){const m=$("qmode").value,lv=$("qlv").value,sj=$("qsj").value,rg=$("qrange").value;
