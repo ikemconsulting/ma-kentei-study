@@ -101,21 +101,22 @@ $("cprev").addEventListener("click",()=>{if(order.length&&ci>0)nextCard(false,-1
 document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"&&!$("cards").classList.contains("hidden")&&order.length&&ci>0)nextCard(false,-1)});
 document.querySelectorAll("#crate button[data-r]").forEach(b=>b.addEventListener("click",()=>{if(!order.length)return;st.cards[order[ci].id]=+b.dataset.r;save();nextCard(false)}));
 // 問題集
-let cur=null,qorder=[],qi=-1;const N="①②③④";
+let cur=null,qorder=[],qi=-1,qmax=-1;const picks={};const N="①②③④";
 function buildQ(){const m=$("qmode").value,lv=$("qlv").value,sj=$("qsj").value,rg=$("qrange").value;
   qorder=QO.filter(q=>inRange(q.r,rg)&&(!lv||q.lv===lv)&&(!sj||q.sj===sj)&&(m==="all"||(m==="wrong"&&st.qs[q.id]&&st.qs[q.id].last===0)||(m==="new"&&!st.qs[q.id])));qi=-1}
 ["qmode","qlv","qsj","qrange"].forEach(id=>$(id).addEventListener("change",()=>nextQ(true)));
-function nextQ(fresh){if(fresh)buildQ();
+function nextQ(fresh,step){if(fresh){buildQ();qmax=-1}
   if(!qorder.length){$("qq").textContent=$("qrange").value==="read"&&!READ.some(r=>st.read[r.id])?"読んだ単元がまだありません。「読む」タブで、読み終えた単元にチェックを入れてください（範囲を「すべて」にすれば全問を解けます）。":"該当する問題はありません。条件を変えてください。";$("qo").replaceChildren();$("qtags").replaceChildren();$("qr").classList.add("hidden");$("qpos").textContent="";cur=null;return}
-  qi=(qi+1)%qorder.length;cur=qorder[qi];$("qpos").textContent=`${qi+1} / ${qorder.length}`;
+  const ni=qi+(step||1);if(ni>=qorder.length){qi=0;qmax=-1}else qi=Math.max(0,ni);cur=qorder[qi];$("qprev").disabled=qi===0;$("qpos").textContent=`${qi+1} / ${qorder.length}`;
   const tg=(t,c)=>el("span","tag"+(c||""),t);
   const tags=[tg("単元 "+cur.r),tg(cur.sj),tg(cur.lv),tg("対応表 "+cur.item)];if(st.qs[cur.id])tags.push(tg(st.qs[cur.id].last?"前回 正解":"前回 不正解"));$("qtags").replaceChildren(...tags);
   $("qq").textContent=cur.q;$("qr").classList.add("hidden");
   $("qo").replaceChildren(...cur.c.map((x,i)=>{const b=el("button","opt",`${N[i]}　${x}`);b.addEventListener("click",()=>answer(i));return b}));
+  if(qi<=qmax&&picks[cur.id]!==undefined)answer(picks[cur.id],true);qmax=Math.max(qmax,qi);
 }
-function answer(i){if(!cur||!$("qr").classList.contains("hidden"))return;const ok=i===cur.a;
-  const r=st.qs[cur.id]||{n:0,ok:0};r.n++;if(ok)r.ok++;r.last=ok?1:0;st.qs[cur.id]=r;
-  const hitK=cur.k!==null&&i===cur.k;if(hitK)st.kinki++;save();
+function answer(i,replay){if(!cur||!$("qr").classList.contains("hidden"))return;const ok=i===cur.a;
+  const hitK=cur.k!==null&&i===cur.k;
+  if(!replay){picks[cur.id]=i;const r=st.qs[cur.id]||{n:0,ok:0};r.n++;if(ok)r.ok++;r.last=ok?1:0;st.qs[cur.id]=r;if(hitK)st.kinki++;save()}
   [...$("qo").children].forEach((b,j)=>{if(j===cur.a)b.classList.add("ok");else if(j===i)b.classList.add("ng");
     if(j===cur.k)b.prepend(el("span","tag k","禁忌肢（想定）"))});
   $("qv").textContent=ok?"正解":"不正解　正解は"+N[cur.a];$("qv").className="verdict "+(ok?"ok":"ng");
@@ -127,5 +128,7 @@ function answer(i){if(!cur||!$("qr").classList.contains("hidden"))return;const o
 }
 $("qback").addEventListener("click",()=>show("read",cur&&cur.r));
 $("qnext").addEventListener("click",()=>nextQ(false));
+$("qprev").addEventListener("click",()=>{if(qorder.length&&qi>0)nextQ(false,-1)});
+document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"&&!$("quiz").classList.contains("hidden")&&qorder.length&&qi>0)nextQ(false,-1)});
 home();
 }
